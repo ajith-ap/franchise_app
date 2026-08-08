@@ -6,12 +6,18 @@ interface Machine {
   machineCode: string;
 }
 
+interface Franchisedetail {
+  franchiseeId: number;
+}
+
 interface MachineState {
   selectedMachine: Machine | null;
+  Franchisedetails:Franchisedetail[]
 }
 
 const initialState: MachineState = {
   selectedMachine: null,
+  Franchisedetails: []
 };
 
 const machineSlice = createSlice({
@@ -21,11 +27,14 @@ const machineSlice = createSlice({
     setSelectedMachine: (state, action: PayloadAction<Machine>) => {
       state.selectedMachine = action.payload;
     },
+    setFranchisedetails: (state,action: PayloadAction<Franchisedetail[]>) => {
+      state.Franchisedetails = action.payload;
+    },
     clearSelectedMachine: (state) => {
       state.selectedMachine = null;
     },
   },
 });
 
-export const { setSelectedMachine, clearSelectedMachine } = machineSlice.actions;
+export const { setSelectedMachine, clearSelectedMachine, setFranchisedetails } = machineSlice.actions;
 export default machineSlice.reducer;

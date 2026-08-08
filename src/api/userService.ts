@@ -39,6 +39,8 @@ interface ApiResponse<T> {
   success?: boolean;
   returnCode?: number;
   mobileNo?: string;
+  franchiseeId?: any;
+  data: T;
 }
 
 // ✅ POST - Login
@@ -53,7 +55,6 @@ export const LoginUser = async (
       password
     }
   );
-console.log("response",response)
   return response.data;
 };
 
@@ -80,23 +81,6 @@ export const VerifyUserOTP = async (
   return response.data;
 };
 
-// export const VerifyUserOTP = async (
-//   mobileNo: string,
-//   otpCode: string
-// ): Promise<ApiResponse<any[]>> => {
-//   const response = await apiClient.post<ApiResponse<any[]>>(
-//     ENDPOINTS.VERIFYOTP,
-//     {
-//       mobileNo,
-//       otpCode
-//     }
-//   );
-
-//   return response.data;
-// };
-
-
-// ----------------------------ajith------------------------------------------
 
 //Select Machine WRT franchiseeID
 
@@ -132,7 +116,7 @@ export const getResturantMapping = async (
 // Get Food Session
 export const getSessionMapping = async (): Promise<ApiResponse<any[]>> => {
   const response = await apiClient.get<ApiResponse<any[]>>(
-    ENDPOINTS.FoodSessionInfo,{}
+    ENDPOINTS.FoodSessionInfo, {}
   );
 
   return response.data;
@@ -201,6 +185,23 @@ export const LoadFood = async (
   return response.data;
 };
 
+// Load Tray Details
+export const TrayDetails = async (
+  machineID: number | undefined,
+  trayID: number
+): Promise<ApiResponse<any[]>> => {
+  const response = await apiClient.get<ApiResponse<any[]>>(
+    ENDPOINTS.FoodLoadedTrayDetails,
+    {
+      params: {
+        machineID,
+        trayID
+      }
+    }
+  );
+  return response.data;
+};
+
 
 // Clear Trey
 export const clearTrey = async (
@@ -213,6 +214,5 @@ export const clearTrey = async (
       params: { machineID },
     }
   );
-
   return response.data;
 };

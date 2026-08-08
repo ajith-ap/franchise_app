@@ -11,5 +11,6 @@ export const ENDPOINTS = {
   GETFoodResturantByFranchise : "/FoodRestaurantMapping",
   FoodSessionInfo: "/FoodSessionInfo",
   clearTrey: "/SessionFoodInfo/ResetSessionFoodInfoByMachine",
-  UpdateFood:"/SessionFoodInfo/LoadSessionFoodInfoByMachine"
+  UpdateFood:"/SessionFoodInfo/LoadSessionFoodInfoByMachine",
+  FoodLoadedTrayDetails:"/SessionFoodInfo/GetFoodStockInfo"
 };

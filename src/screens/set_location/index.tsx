@@ -5,14 +5,12 @@ import {
   Text,
   TouchableOpacity,
   View,
-  Button,
   PermissionsAndroid, Platform
 } from 'react-native';
 import React, { useState, useEffect } from 'react';
 import { CONTENT_HEIGHT, WIN_HEIGHT, WIN_WIDTH } from '../../utils/constant';
 import { Colors } from '../../assets/colors';
 import {
-  AddLocationIcon,
   BackButtonIcon,
   LocationIcon,
 } from '../../assets/images';
@@ -22,11 +20,12 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../../types';
 import { getMachineMapping, UpdateLocation } from '../../api/userService';
 import { Dropdown } from 'react-native-element-dropdown';
-import { useAppDispatch } from '../../store';
+import { RootState, useAppDispatch } from '../../store';
 import { setSelectedMachine } from '../../store/slices/machineSlice';
 import Toast from 'react-native-toast-message';
 import Geolocation from 'react-native-geolocation-service';
 import LottieView from 'lottie-react-native';
+import { useSelector } from 'react-redux';
 
 
 type Props = {
@@ -43,14 +42,19 @@ const SetLocation = ({ navigation }: Props) => {
   // const [selectedMachine, setSelectedMachine] = useState<any | null>(null);
   const dispatch = useAppDispatch();
 
+  const selectedfranchiseeId = useSelector(
+  (state: RootState) => state.machine.Franchisedetails
+);
 
   useEffect(() => {
-    fetchMachines();
-  }, []);
+  if (selectedfranchiseeId) {
+    fetchMachines(selectedfranchiseeId);
+  }
+}, [selectedfranchiseeId]);
 
-  const fetchMachines = async () => {
+  const fetchMachines = async (selectedfranchiseeId : any) => {
     try {
-      const res = await getMachineMapping(2);
+      const res = await getMachineMapping(selectedfranchiseeId);
       setMachines(res.Data);
     } catch (error) {
       console.log("Error:", error);
@@ -61,8 +65,6 @@ const SetLocation = ({ navigation }: Props) => {
     setValue(item?.machineID);
     dispatch(setSelectedMachine(item));
     setSelectMachine(item);
-    console.log("selectMachine",selectMachine)
-
   };
 
   const handleSelect = () => {
@@ -159,8 +161,6 @@ setLoading(true);
         gpsLongitude: location.gpsLongitude,
       };
 
-      console.log('Saving Data:', payload);
-
        const res = await UpdateLocation(
         2,
         10001,
@@ -176,8 +176,6 @@ setLoading(true);
       }
 
     } catch (error) {
-      console.log('Location Error:', error);
-
       Toast.show({
         type: 'error',
         text1: 'Location Error',
@@ -212,6 +210,9 @@ setLoading(true);
           placeholder="Select item"
           value={value}
           onChange={handleChange}
+          placeholderStyle={styles.placeholderStyle}
+          itemTextStyle={styles.itemTextStyle}
+          containerStyle={styles.dropdownContainer}
         />
         <SizedBox height={WIN_HEIGHT * 0.05} />
 
@@ -392,8 +393,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     fontSize: 14,
   },
-  placeholderStyle: {
+     placeholderStyle: {
+    color: '#999',
     fontSize: 16,
+  },
+
+  itemTextStyle: {
+    color: '#000', // Dropdown item text color
+    fontSize: 16,
+  },
+
+  dropdownContainer: {
+    backgroundColor: '#FFF', // Dropdown background
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ddd',
   },
   iconStyle: {
     width: 20,

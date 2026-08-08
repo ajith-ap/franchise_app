@@ -1,8 +1,7 @@
 import {
   BackHandler,
   Image,
-  KeyboardAvoidingView,
-  Platform,
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -17,62 +16,40 @@ import { Colors } from '../../assets/colors';
 import { AppName } from '../../components/AppName';
 import {
   CheckIcon,
-  HelpIcon,
   OopsIcon,
   OtpVerifySuccessIcon,
   machineIcon,
 } from '../../assets/images';
 import { CONTENT_HEIGHT, WIN_HEIGHT, WIN_WIDTH } from '../../utils/constant';
 import SizedBox from '../../components/SizedBox';
-// import AppTextInput from '../../components/AppTextInput';
 import AppButton from '../../components/AppButton';
 import OtpInput from '../../components/OtpInput';
 import { LoginUser, SendUserOTP, VerifyUserOTP } from '../../api/userService';
-// import { useNavigation } from '@react-navigation/native';
+import Toast from 'react-native-toast-message';
+import { useAppDispatch } from '../../store';
+import { setFranchisedetails } from '../../store/slices/machineSlice';
+
 
 
 type Props = {
   navigation: StackNavigationProp<RootStackParamList, 'Splash'>;
 };
 const Login = ({ navigation }: Props) => {
-  // dummy value  for testing
+  // let testOtp = 1234;
 
-  let testOtp = 1234;
-
-
-  /* -------------------------------------------------------------------------- */
-  /*                                   States                                   */
-  /* -------------------------------------------------------------------------- */
-  const [number, setNumber] = useState('');
-  const [numberWarnings, setNumberWarnings] = useState('');
   const [isChecked, setIsChecked] = useState(false);
-
-  const [pageIndex, setPageIndex] = useState(0); // 0 login | 1 otp | 2 succes| 3 failed
-
+  const [pageIndex, setPageIndex] = useState(0);
   const [otpValues, setOtpValues] = useState(Array(4).fill(''));
   const [otpWarning, setOtpWarning] = useState('');
-  /* -------------------------------------------------------------------------- */
-
-  /* -------------------------------------------------------------------------- */
-  /*                                Handle Values                               */
-  /* -------------------------------------------------------------------------- */
-
-  const handleMobileNubmer = (e: string) => {
-    // console.log(e);
-    setNumber(e);
-  };
-
-  /* -------------------------------------------------------------------------- */
-
-  /* -------------------------------------------------------------------------- */
-  /*                              Otp Time Interval                             */
-  /* -------------------------------------------------------------------------- */
+  const dispatch = useAppDispatch();
   const [seconds, setSeconds] = useState(90);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [isHome, setIsHome] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [mobileNo, setMobileNo] = useState<any>('');
+  const [accept, setAccept] = useState(false);
+
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -83,7 +60,6 @@ const Login = ({ navigation }: Props) => {
           if (prevSeconds === 0) {
             clearInterval(interval);
             setIsTimerRunning(false);
-            // Additional logic to handle when the timer reaches 0
           }
 
           return prevSeconds > 0 ? prevSeconds - 1 : 0;
@@ -103,78 +79,72 @@ const Login = ({ navigation }: Props) => {
 
   }, [isHome])
 
+  const acceptTerms = () => {
+    setAccept(!accept);
+  }
 
 
   const handleResend = () => {
     setIsTimerRunning(true);
-    setSeconds(90); // Reset the timer to 90 seconds
+    setSeconds(90);
+    sendOtp(mobileNo);
   };
-
-  /* -------------------------------------------------------------------------- */
-
-  /* -------------------------------------------------------------------------- */
-  /*                          Button onClick Functions                          */
-  /* -------------------------------------------------------------------------- */
   const handleOtpChange = (newOtpValues: string[]) => {
     setOtpValues(newOtpValues);
   };
-    const getOtps = async () => {
-    console.log("kkkkkkkk")
-   setPageIndex(2);
-           setIsHome(true);
 
+  const getOtp = async () => {
+    if (!isChecked) {
+      Toast.show({
+        type: "error",
+        text1: "Alert",
+        text2: "Please Accept Terms & Conditions",
+      });
+      return;
+    }
 
-  };
-
-  const getOtp = async () => {  //uncomment after set login
     const response = await LoginUser(username, password);
     if (response?.mobileNo) {
-      console.log("response",response)
       setMobileNo(response?.mobileNo);
-      sendOtp();
-
+      sendOtp(response.mobileNo);
+      setSeconds(90);
+      dispatch(setFranchisedetails(response?.franchiseeId));
 
     }
 
   };
 
-  const sendOtp = async () => {
+  const sendOtp = async (mobile: string) => {
     try {
-      console.log("OTP",mobileNo)
-      const response = await SendUserOTP(mobileNo);
-      console.log("response-2",response)
+      const response = await SendUserOTP(mobile);
 
       setPageIndex(1);
+      setIsTimerRunning(true);
     } catch (error) {
-      console.log("Error111", error);
+      console.log("Error", error);
     }
   };
 
   const verifyOtp = async () => {
     let otpCode = parseInt(otpValues.join(''), 10);
-    console.log('ootttpp', otpCode);
     try {
       const response = await VerifyUserOTP(mobileNo, otpCode);
-      console.log("vvv", response)
-      // if (response?.returnCode == 400) {
-if (response?.returnCode == 404) {  // change this return code 0
+      if (response?.returnCode == 0) {
         setPageIndex(2);
         setIsHome(true);
       }
     } catch (error) {
-      console.log("Error444", error);
+      console.log("Error", error);
     }
 
   };
 
-  /* -------------------------------------------------------------------------- */
 
   useEffect(() => {
     const backAction = () => {
       if (pageIndex == 1) {
         setPageIndex(0);
       }
-      // Return true to prevent the default behavior (e.g., closing the app)
       return true;
     };
 
@@ -183,27 +153,89 @@ if (response?.returnCode == 404) {  // change this return code 0
       backAction,
     );
 
-    return () => backHandler.remove(); // Cleanup the event listener on component unmount
+    return () => backHandler.remove();
   }, []);
+  const maskedMobile =
+    mobileNo?.length >= 3
+      ? '*******' + mobileNo.slice(-3)
+      : mobileNo;
 
-  const LoginuserDetails = async () => {
-    console.log("username==>", username)
-    console.log("password==>", password)
-
-    const res = await LoginUser(username, password);
-    console.log("res==>", res)
-
-  };
-
-  /* -------------------------------------------------------------------------- */
 
   return (
     <ScrollView showsVerticalScrollIndicator={false}>
+      <Modal
+  visible={accept}
+  transparent
+  animationType="slide"
+  onRequestClose={() => setAccept(false)}
+>
+  <View
+    style={{
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: 'rgba(0,0,0,0.5)',
+    }}>
+    <View
+      style={{
+        width: '90%',
+        maxHeight: '80%',
+        backgroundColor: '#fff',
+        borderRadius: 12,
+        padding: 20,
+      }}>
+
+      <Text
+        style={{
+          fontSize: 22,
+          fontWeight: 'bold',
+          marginBottom: 15,
+        }}>
+        Terms & Conditions
+      </Text>
+
+      <ScrollView showsVerticalScrollIndicator={false}>
+
+        <Text style={{fontSize:16,lineHeight:24,color:'#333'}}>
+
+1. Use this application only for authorized business purposes.
+
+{"\n\n"}2. Keep your login credentials confidential.
+
+{"\n\n"}3. Do not share machine QR codes with unauthorized persons.
+
+{"\n\n"}4. Food stock updates should be accurate.
+
+{"\n\n"}5. The company is not responsible for incorrect data entered by users.
+
+{"\n\n"}6. Misuse of the application may result in suspension of your account.
+
+{"\n\n"}7. By continuing, you agree to follow all company policies and future updates.
+
+        </Text>
+
+      </ScrollView>
+
+      <TouchableOpacity
+        onPress={() => setAccept(false)}
+         style={
+        styles.butoncontainer}>
+        <Text
+          style={{
+            color: '#fff',
+            fontWeight: 'bold',
+            fontSize: 16,
+          }}>
+          Close
+        </Text>
+      </TouchableOpacity>
+
+    </View>
+  </View>
+</Modal>
       <View style={styles.container}>
         <AppName isColor />
-        <SizedBox height={WIN_HEIGHT * 0.03} />
-
-        {/* ---------- Content ---------- */}
+        <SizedBox height={WIN_HEIGHT * 0.005} />
 
         {pageIndex == 0 ? (
           <>
@@ -212,20 +244,19 @@ if (response?.returnCode == 404) {  // change this return code 0
               <TextInput
                 style={styles.input}
                 placeholder="Enter username"
+                placeholderTextColor="#999"
                 value={username}
                 onChangeText={(e: any) => setUsername(e)}
                 autoCapitalize="none"
               />
-
-              {/* Password Input */}
               <TextInput
                 style={styles.input}
                 placeholder="Enter password"
+                placeholderTextColor="#999"
                 value={password}
                 onChangeText={(e: any) => setPassword(e)}
                 secureTextEntry={true}
               />
-              {/* <SizedBox height={WIN_HEIGHT * 0.025} /> */}
               <View style={styles.termsContainer}>
                 <TouchableOpacity
                   onPress={() => setIsChecked(!isChecked)}
@@ -237,11 +268,19 @@ if (response?.returnCode == 404) {  // change this return code 0
                     />
                   )}
                 </TouchableOpacity>
-                <TouchableOpacity >
-
-                  {/* <TouchableOpacity onPress={()=>navigation.navigate('ScanSuccess')}> */}
-                  <Text style={styles.terms}>Accept terms and conditions</Text>
-                </TouchableOpacity>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <TouchableOpacity onPress={() => acceptTerms()}>
+                    <Text
+                      style={{
+                        color: '#007AFF',
+                        textDecorationLine: 'underline',
+                        fontWeight: '600',
+                        marginLeft: 10
+                      }}>
+                      Accept Terms & Conditions
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </View></View>
           </>
         ) : pageIndex == 1 ? (
@@ -249,7 +288,7 @@ if (response?.returnCode == 404) {  // change this return code 0
             <Text style={[styles.typeTextStyle]}>OTP verification</Text>
             <Text style={styles.descTextStyle}>
               Enter the OTP sent to
-              <Text style={styles.descTextStyleBold}> +91 {number}</Text>
+              <Text style={styles.descTextStyleBold}> +91 {maskedMobile}</Text>
             </Text>
             <OtpInput
               warning={otpWarning}
@@ -299,7 +338,6 @@ if (response?.returnCode == 404) {  // change this return code 0
           </View>
         )}
 
-        {/* ------------- */}
         {!(pageIndex === 2) && (
           <AppButton
             onPress={() => {
@@ -317,6 +355,7 @@ if (response?.returnCode == 404) {  // change this return code 0
               pageIndex == 0 ? 'Login' : pageIndex == 1 ? 'Verify' : 'Done'
             }
           />
+
         )}
       </View>
     </ScrollView>
@@ -327,7 +366,6 @@ export default Login;
 
 const styles = StyleSheet.create({
   container: {
-    // flex: 1,
     height: CONTENT_HEIGHT,
     backgroundColor: Colors.white,
     paddingVertical: 20,
@@ -337,7 +375,15 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     padding: 20,
-    marginTop: -20
+    marginTop: -40
+  },
+  butoncontainer: {
+    marginTop: 20,
+           backgroundColor:Colors.primaryColor,
+          padding: 15,
+          borderRadius: 8,
+          alignItems: 'center',
+
   },
   input: {
     borderWidth: 1,
@@ -346,6 +392,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     borderRadius: 8,
     width: WIN_WIDTH * 0.85,
+    color: "#000"
   },
   imageStyle: {
     resizeMode: 'contain',

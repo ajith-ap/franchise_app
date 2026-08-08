@@ -1,11 +1,10 @@
-import {FlatList, Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import React from 'react';
+import {Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import React, { useCallback }  from 'react';
 import {WIN_HEIGHT, WIN_WIDTH} from '../../utils/constant';
 import {Colors} from '../../assets/colors';
-import AppDropDown from '../../components/AppDropDown';
-import SizedBox from '../../components/SizedBox';
+import { BackHandler, Alert } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import {
-  ScanQrIcon,
   SettingsIcon,
   StopOrderIcon,
   UpdateAppIcon,
@@ -72,6 +71,41 @@ const Home = ({navigation}: Props) => {
   
   const selectedMachine = useSelector(
   (state: RootState) => state.machine.selectedMachine
+);
+
+useFocusEffect(
+  useCallback(() => {
+    const onBackPress = () => {
+      Alert.alert(
+        'Exit App',
+        'Are you sure you want to exit?',
+        [
+          {
+            text: 'No',
+            style: 'cancel',
+          },
+          {
+            text: 'Yes',
+            onPress: () => {
+              // Logout code here if needed
+
+              BackHandler.exitApp();
+            },
+          },
+        ],
+        { cancelable: false },
+      );
+
+      return true; // Prevent default back action
+    };
+
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      onBackPress,
+    );
+
+    return () => subscription.remove();
+  }, []),
 );
 
   // const handleDropdown = () => {
