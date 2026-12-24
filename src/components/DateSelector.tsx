@@ -1,109 +1,118 @@
 import {Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import React from 'react';
-import SizedBox from './SizedBox';
+import React, {useState} from 'react';
 import {CalenderIcon} from '../assets/images';
 import {Colors} from '../assets/colors';
+import {formatDate, todayInIndia, weekday} from '../utils/date';
+import CalendarModal from './CalendarModal';
 
-type Props = {
-  multySelector?: boolean;
+export type DateFieldProps = {
+  label: string;
+  // yyyy-MM-dd; empty until it is known
+  value: string;
+  onChange: (date: string) => void;
 };
 
-const DateSelector = ({multySelector}: Props) => {
+const DateField = ({
+  label,
+  value,
+  onChange,
+  showWeekday,
+}: DateFieldProps & {showWeekday: boolean}) => {
+  const [open, setOpen] = useState(false);
+  const today = todayInIndia();
+
+  let text = '-';
+  if (value) {
+    text = formatDate(value) + (showWeekday ? ` | ${weekday(value)}` : '');
+  }
+
   return (
-    <View style={{height: 100, padding: 20, flexDirection: 'row'}}>
-      {multySelector ? (
-        <>
-          <TouchableOpacity
-            style={[styles.calenderContainer, {flex:1, flexDirection:"row"}]}>
-            <Text
-              style={styles.calenderText}>
-              22-01-2022{' '}
-            </Text>
-            <SizedBox width={6} />
-            <Image
-              style={{width: 25, resizeMode: 'contain'}}
-              source={CalenderIcon}
-            />
-          </TouchableOpacity>
-          <View
-            style={{
-              height: 60,
-              width: 20,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-            <Text
-                style={styles.calenderText}>
-              -
-            </Text>
-          </View>
+    <>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={`${label} ${text}`}
+        style={styles.field}
+        activeOpacity={0.8}
+        onPress={() => setOpen(true)}>
+        <View style={styles.texts}>
+          <Text style={styles.label}>{label}</Text>
+          <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>
+            {text}
+          </Text>
+        </View>
+        <Image style={styles.icon} source={CalenderIcon} />
+      </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[styles.calenderContainer, {flex:1, flexDirection:"row"}]}>
-            <Text
-                 style={styles.calenderText}>
-              22-01-2022{' '}
-            </Text>
-            <SizedBox width={6} />
-            <Image
-              style={{width: 25, resizeMode: 'contain'}}
-              source={CalenderIcon}
-            />
-          </TouchableOpacity>
-        </>
-      ) : (
-        <>
-          <View
-            style={{
-              flex: 1,
-              height: 60,
-              borderRadius: 8,
-              borderWidth: 1,
-              borderColor: '#00000020',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-            <Text
-              style={{
-                fontSize: 18,
-                fontFamily: 'Inter-Regular',
-                color: '#000000',
-              }}>
-              22-01-2022 | Mon
-            </Text>
-          </View>
-
-          <SizedBox width={10} />
-
-          <TouchableOpacity
-            style={styles.calenderContainer}>
-            <Image
-              style={{height: 25, resizeMode: 'contain'}}
-              source={CalenderIcon}
-            />
-          </TouchableOpacity>
-        </>
-      )}
-    </View>
+      <CalendarModal
+        visible={open}
+        title={
+          label === 'DATE'
+            ? 'Select date'
+            : `Select ${label.toLowerCase()} date`
+        }
+        value={value || today}
+        maxDate={today}
+        onClose={() => setOpen(false)}
+        onSelect={date => {
+          setOpen(false);
+          onChange(date);
+        }}
+      />
+    </>
   );
 };
+
+// One or more dates side by side; tapping one opens the calendar
+const DateSelector = ({fields}: {fields: DateFieldProps[]}) => (
+  <View style={styles.container}>
+    {fields.map(field => (
+      <DateField
+        key={field.label}
+        {...field}
+        showWeekday={fields.length === 1}
+      />
+    ))}
+  </View>
+);
 
 export default DateSelector;
 
 const styles = StyleSheet.create({
-    calenderContainer:{
-        height: 60,
-        width: 60,
-        borderColor: '#1E9D7140',
-        borderWidth: 1,
-        borderRadius: 8,
-        backgroundColor: '#F4FEF6',
-        alignItems: 'center',
-        justifyContent: 'center',
-      },
-      calenderText:{
-        fontSize: 16,
-        color: Colors.black,
-        fontFamily: 'Inter-SemiBold',
-      }
+  container: {
+    flexDirection: 'row',
+    gap: 12,
+    padding: 16,
+  },
+  field: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: Colors.borderColor,
+    backgroundColor: Colors.white,
+  },
+  texts: {
+    flex: 1,
+  },
+  label: {
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 11,
+    letterSpacing: 1,
+    color: Colors.text40,
+  },
+  value: {
+    marginTop: 3,
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 16,
+    color: Colors.text10,
+  },
+  icon: {
+    width: 24,
+    height: 24,
+    marginLeft: 8,
+    resizeMode: 'contain',
+  },
 });

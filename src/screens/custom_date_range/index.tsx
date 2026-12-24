@@ -1,50 +1,46 @@
+import React, {useCallback} from 'react';
+import ReportScreen from '../../components/ReportScreen';
+import {ReportGroup} from '../../utils/reportHtml';
+import {DateRangeIcon} from '../../assets/images';
+import {
+  DateRangeReport,
+  getDateRangeReport,
+  MAX_REPORT_DAYS,
+} from '../../api/userService';
+import {formatDate, weekday} from '../../utils/date';
+import {useReportRange} from '../../utils/useReportRange';
 
+const toGroups = (report: DateRangeReport): ReportGroup[] =>
+  (report.days ?? []).map((day, index) => ({
+    key: day.date ?? String(index),
+    title: day.date ? `${formatDate(day.date)} | ${weekday(day.date)}` : '-',
+    figures: day,
+    rows: (day.foodSessions ?? []).map(session => ({
+      key: String(session.foodSessionID),
+      title: session.foodSessionName ?? 'Food session',
+      figures: session,
+    })),
+  }));
 
+const CustomDateRange = () => {
+  const {from, to, dates} = useReportRange();
 
-import { StatusBar, StyleSheet, Text, View } from 'react-native'
-import React from 'react'
-import { CONTENT_HEIGHT } from '../../utils/constant'
-import { DailyBusinessIcon, DateRangeIcon } from '../../assets/images';
-import { AppAppBar } from '../../components/AppAppBar';
-import DateSelector from '../../components/DateSelector';
+  const load = useCallback(
+    (machineID: number) => getDateRangeReport(machineID, from, to),
+    [from, to],
+  );
 
-type Props = {}
-
-const CustomDateRange = (props: Props) => {
   return (
-    <View style={styles.container}>
-      <StatusBar backgroundColor={'#FFF5D080'} />
-      <AppAppBar
-        icon={DateRangeIcon}
-        text="Custom Date Range"
-        shade
-        color="#FFF5D080"
-      />
-       <DateSelector multySelector />
-
-      <View style={styles.content}>
-      
-      </View>
-    </View>
+    <ReportScreen
+      title="Custom Date Range"
+      icon={DateRangeIcon}
+      dates={dates}
+      hint={`Up to ${MAX_REPORT_DAYS} days. Days with no sales are not listed.`}
+      ownerOnly
+      load={load}
+      toGroups={toGroups}
+    />
   );
 };
 
-export default CustomDateRange
-
-const styles = StyleSheet.create({
-  container: {
-    height: CONTENT_HEIGHT,
-  },
-  content: {height: CONTENT_HEIGHT - 180, padding: 20},
-  cardContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: 20,
-    alignItems: 'center',
-    height: 90,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#DDDDDD50',
-    backgroundColor: '#F6F6F650',
-    marginBottom: 15,
-  },
-});
+export default CustomDateRange;

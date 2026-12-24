@@ -35,10 +35,14 @@ export const SupportIcon = require('../images/support.png');
 export const TermsIcon = require('../images/terms.png');
 export const UpdateAppIcon = require('../images/update_app.png');
 export const UpdateFoodIcon = require('../images/update_food.png');
+export const machineInfo = require('../images/machineInfo.png');
 export const VendorIcon = require('../images/vendor.png');
 export const ViewBusinessIcon = require('../images/view_business.png');
+export const ViewFoodIcon = require('../images/view_food.png');
+export const MachineUsersIcon = require('../images/machine_users.png');
 export const WarningIcon = require('../images/warning.png');
 export const LocationIcon = require('../images/location_icon.png');
 export const Group =  require('../images/Group.png');
+
 
 /* -------------------------------------------------------------------------- */

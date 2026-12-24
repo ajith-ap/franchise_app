@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
 <!-- location -->
 <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -6,6 +7,12 @@
 
 <!-- qr code scanner -->
 <uses-permission android:name="android.permission.CAMERA" />
+
+<!-- Saving report PDFs in Downloads: only Android 9 and older need a permission.
+     The PDF file library asks for more than the app uses. -->
+<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+    android:maxSdkVersion="28" tools:replace="android:maxSdkVersion" />
+<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
 
 
 

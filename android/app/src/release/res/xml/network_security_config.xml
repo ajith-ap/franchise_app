@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release builds: plain HTTP is allowed only to the API server, which has no HTTPS yet.
+     Remove this once the API is served over HTTPS. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">139.59.0.133</domain>
+    </domain-config>
+</network-security-config>

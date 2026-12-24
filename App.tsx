@@ -11,6 +11,8 @@ import StackNavigationContainer from './src/navigations/StackNavigation';
 import { Provider } from 'react-redux';
 import store from './src/store';
 import Toast from 'react-native-toast-message';
+import { toastConfig } from './src/components/toastConfig';
+import SessionRenewal from './src/components/SessionRenewal';
 
 function App(): React.JSX.Element {
 
@@ -18,13 +20,11 @@ function App(): React.JSX.Element {
     <Provider store={store}>
       <View style={{ flex: 1 }}>
         <SafeAreaView style={styles.container}>
-          <StatusBar backgroundColor={Colors.white} />
-
-
-          <StatusBar barStyle="light-content" />
+          <StatusBar backgroundColor={Colors.white} barStyle="dark-content" />
           <StackNavigationContainer />
         </SafeAreaView>
-        <Toast />
+        <SessionRenewal />
+        <Toast config={toastConfig} />
       </View>
     </Provider>
   );

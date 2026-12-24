@@ -1,99 +1,116 @@
-import {View, Text, StyleSheet, Image, TouchableOpacity} from 'react-native';
+import {
+  Image,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React from 'react';
-import {WIN_HEIGHT, WIN_WIDTH} from '../utils/constant';
+import {useNavigation} from '@react-navigation/native';
 import {Colors} from '../assets/colors';
 import {BackButtonIcon, ShareIcon} from '../assets/images';
-import { useNavigation } from '@react-navigation/native';
 
 type Props = {
-  isLogo?: boolean;
-  color?: string;
-  onPress?: () => void;
-  // rightAction?: () => void;
   text?: string;
-  logo?: string;
-  icon?: string;
+  color?: string;
+  // Line under the bar
   shade?: boolean;
-  appName?:boolean
+  // Replaces the default "go back one screen"
+  onBack?: () => void;
+  // Shows a share button on the right
+  onPress?: () => void;
 };
 
-export const AppAppBar: React.FC<Props> = ({
-  isLogo,
-  color,
-  onPress,
-  appName,
+// The header of every inner screen
+export const AppAppBar = ({
   text,
-  logo,
-  icon,
-  shade,
-}) => {
-const navigation = useNavigation()
-
-  const styles = StyleSheet.create({
-    container: {
-      height: 80,
-      width:WIN_WIDTH,
-      backgroundColor: color ?? Colors.white,
-      paddingHorizontal: 20,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent:'center',
-      borderBottomWidth: shade ? 1 : 0,
-      borderBottomColor: '#00000020',
-    },
-    backButton: {
-      width: 40,
-      height: 40,
-      position: 'absolute',
-      left: 20,
-      // alignItems: 'center',
-      justifyContent: 'center',
-    },
-    rightButton: {
-      width: 40,
-      height: 40,
-      position: 'absolute',
-      right: 20,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    
-    backButtonIcon: {
-      resizeMode: 'contain',
-      height: 25,
-    },
-    rightButtonIcon: {
-      resizeMode: 'contain',
-      height: 25,
-    },
-    iconStyle:{
-      resizeMode: 'contain',
-      width: 25,
-      height: 25,
-    },
-    textStyle:{
-      fontFamily: 'Inter-SemiBold',
-      fontSize: 18,
-      color: Colors.text20,
-      marginLeft: 20,
-    }
-  });
-
-  
+  color = Colors.white,
+  shade = true,
+  onBack,
+  onPress,
+}: Props) => {
+  const navigation = useNavigation();
 
   return (
-    <View style={styles.container}>
-      <TouchableOpacity onPress={() =>navigation.pop() } style={styles.backButton}>
-        <Image source={BackButtonIcon} style={styles.backButtonIcon} />
+    <View
+      style={[
+        styles.container,
+        {backgroundColor: color},
+        shade && styles.shade,
+      ]}>
+      <StatusBar backgroundColor={color} barStyle="dark-content" />
+
+      <TouchableOpacity
+        onPress={onBack ?? (() => navigation.goBack())}
+        style={styles.button}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel="Back">
+        <Image source={BackButtonIcon} style={styles.backIcon} />
       </TouchableOpacity>
-     {onPress &&  <TouchableOpacity onPress={() => onPress() } style={styles.rightButton}>
-        <Image source={ShareIcon} style={styles.rightButtonIcon} />
-      </TouchableOpacity>}
-     {logo && <Image style={styles.iconStyle} source={icon} />}
-        <Text style={styles.textStyle}>{text}</Text>
-        {
-          appName && <Text style={{fontSize:34, color:'#B5E42C', fontFamily:'AlfaSlabOne-Regular'}}>Monkey<Text style={{color:'#E1AA1D'}}>Pot</Text></Text>
-        }
+
+      <Text style={styles.title} numberOfLines={1}>
+        {text}
+      </Text>
+
+      {onPress ? (
+        <TouchableOpacity
+          onPress={onPress}
+          style={styles.button}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Share">
+          <Image source={ShareIcon} style={styles.shareIcon} />
+        </TouchableOpacity>
+      ) : (
+        // Keeps the title centred
+        <View style={styles.spacer} />
+      )}
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    height: 64,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  shade: {
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.borderColor,
+  },
+  button: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.lightGrey,
+  },
+  spacer: {
+    width: 42,
+  },
+  backIcon: {
+    width: 18,
+    height: 18,
+    // The arrow looks off-centre without this
+    marginRight: 2,
+    resizeMode: 'contain',
+  },
+  shareIcon: {
+    width: 20,
+    height: 20,
+    resizeMode: 'contain',
+  },
+  title: {
+    flex: 1,
+    marginHorizontal: 12,
+    fontFamily: 'Inter-Bold',
+    fontSize: 18,
+    color: Colors.text10,
+    textAlign: 'center',
+  },
+});

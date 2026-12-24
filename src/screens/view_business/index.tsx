@@ -1,79 +1,83 @@
-import {View, Text, StyleSheet, StatusBar, Image, TouchableOpacity} from 'react-native';
+import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
-import {CONTENT_HEIGHT, WIN_HEIGHT, WIN_WIDTH} from '../../utils/constant';
+import {useNavigation} from '@react-navigation/native';
+import {StackNavigationProp} from '@react-navigation/stack';
 import {AppAppBar} from '../../components/AppAppBar';
+import MenuRow from '../../components/MenuRow';
 import {
   DailyBusinessIcon,
   DateRangeIcon,
+  HelpIcon,
+  SettledIcon,
   VendorIcon,
-  ViewBusinessIcon,
 } from '../../assets/images';
 import {Colors} from '../../assets/colors';
-import { useNavigation } from '@react-navigation/native';
+import {RootStackParamList} from '../../types';
 
-type Props = {};
+const ViewBusiness = () => {
+  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
 
-const ViewBusiness = (props: Props) => {
-
-    const navigation = useNavigation();
   return (
-    <View style={styles.container}>
-      <StatusBar backgroundColor={'#FFF5D080'} />
-      <AppAppBar
-        icon={ViewBusinessIcon}
-        text="View Business"
-        shade
-        color="#FFF5D080"
-      />
+    <View style={styles.screen}>
+      <AppAppBar text="View Business" />
 
-      <View style={styles.content}>
-        <Card onPress={() => navigation.navigate('DailyBusiness')} text="Daily Business" icon={DailyBusinessIcon} />
-        <Card onPress={() => navigation.navigate('CustomDateRange')} text="Custom date Range" icon={DateRangeIcon} />
-        <Card onPress={() => navigation.navigate('CustomDateVendor')} text="Date Range by Vender" icon={VendorIcon} />
-      </View>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.title}>Reports</Text>
+        <MenuRow
+          onPress={() => navigation.navigate('DailyBusiness')}
+          text="Daily Business"
+          description="Sales for a single day"
+          icon={DailyBusinessIcon}
+        />
+        <MenuRow
+          onPress={() => navigation.navigate('CustomDateRange')}
+          text="Custom Date Range"
+          description="Sales between two dates"
+          icon={DateRangeIcon}
+        />
+        <MenuRow
+          onPress={() => navigation.navigate('CustomDateVendor')}
+          text="Date Range by Vendor"
+          description="Sales between two dates for each vendor"
+          icon={VendorIcon}
+        />
+
+        <Text style={[styles.title, styles.nextTitle]}>Customers</Text>
+        <MenuRow
+          onPress={() => navigation.navigate('Ratings')}
+          text="Ratings"
+          description="Stars and comments on the food and the service"
+          icon={SettledIcon}
+        />
+        <MenuRow
+          onPress={() => navigation.navigate('Complaints')}
+          text="Complaints"
+          description="What customers reported, and the answers"
+          icon={HelpIcon}
+        />
+      </ScrollView>
     </View>
   );
 };
 
 export default ViewBusiness;
 
-type CardProps = {
-  icon: string;
-  text: string;
-  onPress?:() => void;
-};
-const Card = ({icon, text, onPress}: CardProps) => {
-  return (
-    <TouchableOpacity onPress={() => onPress()} style={styles.cardContainer}>
-      <Image style={{resizeMode: 'contain', width: 60}} source={icon} />
-      <Text
-        style={{
-          fontSize: 18,
-          fontFamily: 'Inter-Medium',
-          color: Colors.text20,
-          marginLeft: 20,
-          width:WIN_WIDTH * .6
-        }}>
-        {text}
-      </Text>
-    </TouchableOpacity>
-  );
-}; 
-
 const styles = StyleSheet.create({
-  container: {
-    height: WIN_HEIGHT,
+  screen: {
+    flex: 1,
+    backgroundColor: Colors.lightGrey,
   },
-  content: {height: CONTENT_HEIGHT - 80, padding: 20},
-  cardContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: 20,
-    alignItems: 'center',
-    height: 90,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#DDDDDD50',
-    backgroundColor: '#F6F6F650',
-    marginBottom: 15,
+  content: {
+    padding: 16,
+  },
+  nextTitle: {
+    marginTop: 16,
+  },
+  title: {
+    marginTop: 4,
+    marginBottom: 12,
+    fontFamily: 'Inter-Bold',
+    fontSize: 18,
+    color: Colors.text20,
   },
 });

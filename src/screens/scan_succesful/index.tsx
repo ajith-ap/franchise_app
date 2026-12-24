@@ -1,70 +1,79 @@
-import { StyleSheet, Text, View, Image } from 'react-native'
-import React from 'react'
-import { WIN_HEIGHT, WIN_WIDTH } from '../../utils/constant'
-import { Colors } from '../../assets/colors'
-import AppDropDown from '../../components/AppDropDown';
-import {Group} from '../../assets/images'
+import {Image, ScrollView, StyleSheet, Text, View} from 'react-native';
+import React from 'react';
+import {StackNavigationProp} from '@react-navigation/stack';
+import {AppAppBar} from '../../components/AppAppBar';
 import AppButton from '../../components/AppButton';
-import { StackNavigationProp } from '@react-navigation/stack';
-import { RootStackParamList } from '../../types';
-
+import AppDropDown from '../../components/AppDropDown';
+import {Group} from '../../assets/images';
+import {Colors} from '../../assets/colors';
+import {RootStackParamList} from '../../types';
 
 type Props = {
-    navigation: StackNavigationProp<RootStackParamList, 'ScanSuccess'>;
-  };
+  navigation: StackNavigationProp<RootStackParamList, 'ScanSuccess'>;
+};
 
-const ScanSuccess = ({navigation}: Props) => {
-  return (
-    <View style={styles.container}>
-        <AppDropDown/>
-        <View>
-            <View style={styles.subcontainer}>
-            <Text style={styles.tag} >Scan Completed Successfully</Text>
-            </View>
-       
-        </View>
-        <Image source={Group}
-         style={{height: 350, resizeMode: 'contain'}}/> 
-         <Text style={styles.scantag}>Please forward this scanned QR code to the Monkey Pan Network.</Text>
-
-         <AppButton
-          onPress={() => {navigation.navigate('ViewBusiness')}}
-          bottomZero
-          width={WIN_WIDTH * 0.6}
+const ScanSuccess = ({navigation}: Props) => (
+  <View style={styles.screen}>
+    <AppAppBar text="Scan Machine" />
+    <ScrollView contentContainerStyle={styles.content}>
+      <AppDropDown />
+      <View style={styles.card}>
+        <Image source={Group} style={styles.image} />
+        <Text style={styles.title}>Scan Completed Successfully</Text>
+        <Text style={styles.text}>
+          Please forward this scanned QR code to the Monkey Pan Network.
+        </Text>
+        <AppButton
+          onPress={() => navigation.navigate('ViewBusiness')}
+          width="100%"
+          textColor={Colors.white}
           buttonText="Sent"
         />
-      
-    </View>
-  )
-}
+      </View>
+    </ScrollView>
+  </View>
+);
 
-export default ScanSuccess
+export default ScanSuccess;
 
 const styles = StyleSheet.create({
-    container: {
-        height: WIN_HEIGHT,
-        backgroundColor: Colors.white,
-        alignItems: 'center',
-    },
-    tag: {
-        fontSize:28,
-        fontWeight:'bold',
-        color:Colors.black,
-        textAlign:'center',
-        alignSelf:'center'
-    },
-    subcontainer: {
-        marginTop:50,
-        width:220,
-        
-    },
-    scantag :{
-        fontSize:18,
-        fontWeight:'500',
-        lineHeight:28,
-        textAlign:'center',
-        color:Colors.black,
-        fontFamily:"Poppins-Medium",
-        marginHorizontal:20
-    }
-})
+  screen: {
+    flex: 1,
+    backgroundColor: Colors.lightGrey,
+  },
+  content: {
+    padding: 16,
+    alignItems: 'center',
+  },
+  card: {
+    alignSelf: 'stretch',
+    marginTop: 8,
+    padding: 24,
+    borderRadius: 20,
+    alignItems: 'center',
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: Colors.borderColor,
+  },
+  image: {
+    width: '100%',
+    height: 220,
+    resizeMode: 'contain',
+  },
+  title: {
+    marginTop: 16,
+    fontSize: 22,
+    fontFamily: 'Inter-Bold',
+    color: Colors.text10,
+    textAlign: 'center',
+  },
+  text: {
+    marginTop: 8,
+    marginBottom: 24,
+    fontSize: 15,
+    lineHeight: 22,
+    fontFamily: 'Inter-Medium',
+    color: Colors.text40,
+    textAlign: 'center',
+  },
+});

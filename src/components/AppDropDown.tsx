@@ -51,11 +51,12 @@ export default AppDropDown;
 
 const styles = StyleSheet.create({
   container: {
-    width: WIN_WIDTH * 0.85,
-    height: 60,
+    width: '100%',
+    height: 56,
     borderWidth: 1,
-    borderRadius: 60,
-    paddingHorizontal: 25,
+    borderColor: Colors.borderColor,
+    borderRadius: 14,
+    paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
     marginVertical: 10,

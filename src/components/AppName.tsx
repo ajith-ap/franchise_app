@@ -1,6 +1,5 @@
 import { View, Text, StyleSheet } from 'react-native'
 import React from 'react'
-import { WIN_WIDTH } from '../utils/constant';
 import { Colors } from '../assets/colors';
 
 type Props = {
@@ -12,8 +11,8 @@ export const AppName: React.FC<Props> = ({ isColor }) => {
         <View style={styles.container}>
             <Text style={[styles.headerTextStyle, isColor && { color: Colors.appGreen }]}>Monkey
                 <Text style={isColor && { color: Colors.appOrange }}>Pot</Text></Text>
-            <Text style={[styles.descTextStyle, isColor && { color: Colors.black, fontFamily: 'Poppins-Medium' }]}>Grab the Taste of Town | Fresh | Hygiene</Text>
-            <Text style={[styles.typeTextStyle, isColor && { color: Colors.black, fontSize: 24 }]}>Franchise App</Text>
+            <Text style={[styles.descTextStyle, isColor && { color: Colors.text40, fontFamily: 'Poppins-Medium' }]}>Grab the Taste of Town | Fresh | Hygiene</Text>
+            <Text style={[styles.typeTextStyle, isColor && { color: Colors.text10 }]}>Franchise App</Text>
         </View>
     )
 }
@@ -22,22 +21,20 @@ export const AppName: React.FC<Props> = ({ isColor }) => {
 
 const styles = StyleSheet.create({
     container: {
-        width: WIN_WIDTH,
+        width: '100%',
         alignItems: 'center',
     },
     headerTextStyle: {
         fontFamily: "AlfaSlabOne-Regular",
         fontSize: 36,
         color: Colors.text20,
-        marginBottom:12
+        marginBottom: 4,
     },
     descTextStyle: {
         fontFamily: "Poppins-Bold",
         color: Colors.text20,
-        fontSize: 14,
-        marginBottom:12
-
-
+        fontSize: 13,
+        marginBottom: 8,
     },
     typeTextStyle: {
         fontSize: 20,

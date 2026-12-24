@@ -1,65 +1,50 @@
-import {Image, StatusBar, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import React from 'react';
-import {CONTENT_HEIGHT, WIN_WIDTH} from '../../utils/constant';
-import {CalenderIcon, DailyBusinessIcon} from '../../assets/images';
-import {AppAppBar} from '../../components/AppAppBar';
-import {Colors} from '../../assets/colors';
-import SizedBox from '../../components/SizedBox';
-import DateSelector from '../../components/DateSelector';
+import React, {useCallback, useState} from 'react';
+import ReportScreen from '../../components/ReportScreen';
+import {ReportGroup} from '../../utils/reportHtml';
+import {DailyBusinessIcon} from '../../assets/images';
+import {DailyReport, getDailyReport} from '../../api/userService';
+import {todayInIndia} from '../../utils/date';
 
-type Props = {};
+const toGroups = (report: DailyReport): ReportGroup[] =>
+  (report.foodSessions ?? []).map(session => ({
+    key: String(session.foodSessionID),
+    title: session.foodSessionName ?? 'Food session',
+    figures: session,
+    rows: (session.items ?? []).map(item => ({
+      key: String(item.foodRestaurantID ?? item.foodResturantID),
+      title: item.foodName ?? 'Food',
+      subtitle: item.restaurantName,
+      figures: item,
+    })),
+  }));
 
-const DailyBusiness = (props: Props) => {
+const DailyBusiness = () => {
+  // Until a date is picked, the API reports the machine's current business
+  // day, which can be yesterday: a session runs on past midnight.
+  const [picked, setPicked] = useState<string>();
+  const [currentDay, setCurrentDay] = useState('');
+
+  const load = useCallback(
+    (machineID: number) => getDailyReport(machineID, picked),
+    [picked],
+  );
+
   return (
-    <View style={styles.container}>
-      <StatusBar backgroundColor={'#FFF5D080'} />
-      <AppAppBar
-        icon={DailyBusinessIcon}
-        text="Daily Business"
-        shade
-        color="#FFF5D080"
-      />
-     <DateSelector  />
-      <View style={styles.content}></View>
-      <View
-        style={styles.bottomBar}>
-          <Text style={[styles.bottomBarText,{flex:3}]}>Total</Text>
-          <Text style={[styles.bottomBarText,{flex:1}]}>200  <Text style={{fontSize:12}}>pk</Text></Text>
-          <Text style={[styles.bottomBarText,{flex:1, textAlign:"right"}]}>₹ 8200</Text>
-
-        </View>
-    </View>
+    <ReportScreen
+      title="Daily Business"
+      icon={DailyBusinessIcon}
+      dates={[
+        {label: 'DATE', value: picked ?? currentDay, onChange: setPicked},
+      ]}
+      load={load}
+      onLoaded={report => {
+        if (!picked) {
+          setCurrentDay(report.date ?? todayInIndia());
+        }
+      }}
+      toGroups={toGroups}
+    />
   );
 };
 
 export default DailyBusiness;
-
-const styles = StyleSheet.create({
-  container: {
-    height: CONTENT_HEIGHT,
-  },
-  content: {height: CONTENT_HEIGHT - 230, padding: 20,},
-  cardContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: 20,
-    alignItems: 'center',
-    height: 90,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#DDDDDD50',
-    backgroundColor: '#F6F6F650',
-    marginBottom: 15,
-  },
-  bottomBar:{
-    height: 50,
-    width: WIN_WIDTH,
-    backgroundColor: '#308F62',
-    position: 'absolute',
-    bottom: 0,
-    flexDirection:'row',
-    alignItems:'center',
-    // justifyContent:'space-between',
-    paddingHorizontal:30
-  },
-  bottomBarText:{fontFamily:'Inter-SemiBold', fontSize:16, color:Colors.white,}
-});

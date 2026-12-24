@@ -1,40 +1,94 @@
-import {
-  Alert,
-  Image,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import React from 'react';
+import {ScrollView, StyleSheet, Text, View} from 'react-native';
+import React, {useState} from 'react';
+import {useNavigation} from '@react-navigation/native';
+import {StackNavigationProp} from '@react-navigation/stack';
+import {useSelector} from 'react-redux';
 import {AppAppBar} from '../../components/AppAppBar';
-import {HomeIcon, LogoutIcon, SupportIcon, TermsIcon, VendorIcon} from '../../assets/images';
-import {CONTENT_HEIGHT, WIN_WIDTH} from '../../utils/constant';
+import ConfirmDialog from '../../components/ConfirmDialog';
+import MenuRow from '../../components/MenuRow';
+import {
+  HomeIcon,
+  LogoutIcon,
+  SupportIcon,
+  TermsIcon,
+  ContactUsIcon,
+} from '../../assets/images';
 import {Colors} from '../../assets/colors';
-import { useNavigation } from '@react-navigation/native';
+import {LogoutUser} from '../../api/userService';
+import {RootState, useAppDispatch} from '../../store';
+import {clearSession} from '../../store/slices/authSlice';
+import {resetToLogin} from '../../navigations/navigationRef';
+import {RootStackParamList} from '../../types';
 
-type Props = {};
+const Settings = () => {
+  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+  const dispatch = useAppDispatch();
+  const {firstName, lastName} = useSelector((state: RootState) => state.auth);
+  const name = [firstName, lastName].filter(Boolean).join(' ');
 
-const Settings = (props: Props) => {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
-  const navigation = useNavigation();
+  const logout = async () => {
+    setLoggingOut(true);
+    try {
+      await LogoutUser();
+    } catch (error) {
+      // Sign out on this device even if the server can't be reached
+      console.log('Logout error:', error);
+    }
+
+    setConfirmOpen(false);
+    dispatch(clearSession());
+    resetToLogin();
+  };
+
   return (
-    <View style={styles.container}>
-      <StatusBar backgroundColor={Colors.settingsHeaderColor} />
-      <AppAppBar
-       
-        appName
-        shade
-        color={Colors.settingsHeaderColor}
-      />
-        <View style={styles.content}>
-        <Card onPress={() => navigation.pop()} text="Home" icon={HomeIcon} />
-        <Card onPress={() => navigation.navigate('Support')} text="Support" icon={SupportIcon} />
-        <Card onPress={() => {Alert.alert('logout')}} text="Logout" icon={LogoutIcon} />
-        <Card onPress={() => navigation.navigate('TAndC')} text="T&C" icon={TermsIcon} />
+    <View style={styles.screen}>
+      <AppAppBar text="Settings" />
 
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.banner}>
+          <Text style={styles.brand}>
+            Monkey<Text style={styles.brandAccent}>Pot</Text>
+          </Text>
+          {!!name && <Text style={styles.signedIn}>Signed in as {name}</Text>}
         </View>
+
+        <MenuRow onPress={() => navigation.pop()} text="Home" icon={HomeIcon} />
+        <MenuRow
+          onPress={() => navigation.navigate('Profile')}
+          text="My Profile"
+          description="Your name, e-mail and contact details"
+          icon={ContactUsIcon}
+        />
+        <MenuRow
+          onPress={() => navigation.navigate('Support')}
+          text="Support"
+          icon={SupportIcon}
+        />
+        <MenuRow
+          onPress={() => navigation.navigate('TAndC')}
+          text="Terms & Conditions"
+          icon={TermsIcon}
+        />
+        <MenuRow
+          danger
+          onPress={() => setConfirmOpen(true)}
+          text="Logout"
+          icon={LogoutIcon}
+        />
+      </ScrollView>
+
+      <ConfirmDialog
+        visible={confirmOpen}
+        title="Logout?"
+        message="Are you sure you want to log out?"
+        confirmText="Logout"
+        loading={loggingOut}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={logout}
+      />
     </View>
   );
 };
@@ -42,38 +96,34 @@ const Settings = (props: Props) => {
 export default Settings;
 
 const styles = StyleSheet.create({
-  container: {
-    height: CONTENT_HEIGHT,
+  screen: {
+    flex: 1,
+    backgroundColor: Colors.lightGrey,
   },
-  content: {height: CONTENT_HEIGHT - 80, padding: 20},
-  cardContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: 20,
+  content: {
+    padding: 16,
+  },
+  banner: {
     alignItems: 'center',
-    height: 70,
+    paddingVertical: 24,
+    paddingHorizontal: 16,
+    marginBottom: 16,
+    borderRadius: 18,
+    backgroundColor: Colors.settingsHeaderColor,
+  },
+  brand: {
+    fontFamily: 'AlfaSlabOne-Regular',
+    fontSize: 30,
+    color: Colors.primaryColor,
+  },
+  brandAccent: {
+    color: Colors.appOrange,
+  },
+  signedIn: {
+    marginTop: 6,
+    fontFamily: 'Inter-Medium',
+    fontSize: 14,
+    color: Colors.white,
+    textAlign: 'center',
   },
 });
-
-type CardProps = {
-  icon: string;
-  text: string;
-  onPress?: () => void;
-};
-
-const Card = ({icon, text, onPress}: CardProps) => {
-  return (
-    <TouchableOpacity onPress={() => onPress()} style={styles.cardContainer}>
-      <Image style={{resizeMode: 'contain', width: 30}} source={icon} />
-      <Text
-        style={{
-          fontSize: 18,
-          fontFamily: 'Inter-Medium',
-          color: Colors.text20,
-          marginLeft: 20,
-          width: WIN_WIDTH * 0.6,
-        }}>
-        {text}
-      </Text>
-    </TouchableOpacity>
-  );
-};

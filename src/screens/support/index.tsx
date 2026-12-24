@@ -1,16 +1,27 @@
-import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import {StyleSheet, View} from 'react-native';
+import React from 'react';
+import {AppAppBar} from '../../components/AppAppBar';
+import EmptyState from '../../components/EmptyState';
+import {SupportIcon} from '../../assets/images';
+import {Colors} from '../../assets/colors';
 
-type Props = {}
+const Support = () => (
+  <View style={styles.screen}>
+    <AppAppBar text="Support" />
+    {/* TODO: add the support phone number and email */}
+    <EmptyState
+      icon={SupportIcon}
+      title="Need help?"
+      text="Support contact details will be added here soon."
+    />
+  </View>
+);
 
-const Support = (props: Props) => {
-  return (
-    <View>
-      <Text>Support</Text>
-    </View>
-  )
-}
+export default Support;
 
-export default Support
-
-const styles = StyleSheet.create({})
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: Colors.lightGrey,
+  },
+});

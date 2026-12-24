@@ -1,6 +1,5 @@
 import { Image, StyleSheet, Text, TextInput, View } from 'react-native';
-import React, { useRef, useEffect, useState } from 'react';
-import { WIN_WIDTH } from '../utils/constant';
+import React, { useRef, useEffect } from 'react';
 import { Colors } from '../assets/colors';
 import { InvalidIcon } from '../assets/images';
 
@@ -9,10 +8,11 @@ type OtpInputProps = {
   otpValues: string[];
   onOtpChange: (otpValues: string[]) => void;
   warning: string;
+  secure?: boolean;
 };
 
 const OtpInput = (props: OtpInputProps) => {
-  const { numberOfRows = 4, otpValues, onOtpChange, warning='' } = props;
+  const { numberOfRows = 4, otpValues, onOtpChange, warning='', secure = false } = props;
   const textInputRefs = useRef<Array<TextInput | null>>([]);
 
   useEffect(() => {
@@ -21,37 +21,6 @@ const OtpInput = (props: OtpInputProps) => {
       textInputRefs.current[0]?.focus();
     }
   }, []);
-
-  const styles = StyleSheet.create({
-    container: {
-      width: WIN_WIDTH * 0.85,
-      height: 68,
-      flexDirection: 'row',
-      justifyContent:'center'
-    },
-    otpBox: {
-      width: 70,
-      height: 70,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: Colors.otpBoxBorderColor,
-      marginHorizontal: 5,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    otp: {
-      fontSize: 35,
-      fontFamily: 'Inter-SemiBold',
-      color: Colors.text10,
-    },
-    warningContaienr: {
-      // height: 30,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent:'center',
-      marginTop:10
-    },
-  });
 
   const handleTextChange = (index: number, value: string) => {
     // Move focus to the next TextInput when the current one is filled
@@ -78,14 +47,13 @@ const OtpInput = (props: OtpInputProps) => {
   };
 
   return (
-    <View>
-
-    <View style={styles.container}>
-      {Array(numberOfRows)
-        .fill(0)
-        .map((_, i) => (
-          <View style={styles.otpBox} key={i}>
+    <View style={styles.wrapper}>
+      <View style={styles.container}>
+        {Array(numberOfRows)
+          .fill(0)
+          .map((_, i) => (
             <TextInput
+              key={i}
               ref={(ref) => (textInputRefs.current[i] = ref)}
               onChangeText={(value) => handleTextChange(i, value)}
               onKeyPress={({ nativeEvent }) => {
@@ -93,34 +61,78 @@ const OtpInput = (props: OtpInputProps) => {
                   handleBackspace(i);
                 }
               }}
-              style={styles.otp}
+              style={[
+                styles.otpBox,
+                !!otpValues[i] && styles.otpBoxFilled,
+                warning !== '' && styles.otpBoxInvalid,
+              ]}
               value={otpValues[i]}
               keyboardType="numeric"
+              secureTextEntry={secure}
               maxLength={1}
-              />
-          </View>
-        ))}
-    </View>
-    {warning != '' && (
-        <View style={styles.warningContaienr}>
-          <Image
-            source={InvalidIcon}
-            style={{resizeMode: 'contain', height: 16}}
-          />
-          <Text
-          numberOfLines={2}
-            style={{
-              fontSize: 14,
-              fontFamily: 'Poppins-Medium',
-              color: Colors.rejectedColor,
-              marginTop: 3,
-            }}>
+            />
+          ))}
+      </View>
+      {warning !== '' && (
+        <View style={styles.warningContainer}>
+          <Image source={InvalidIcon} style={styles.warningIcon} />
+          <Text numberOfLines={3} style={styles.warningText}>
             {warning}
           </Text>
         </View>
       )}
-        </View>
+    </View>
   );
 };
 
 export default OtpInput;
+
+const styles = StyleSheet.create({
+  wrapper: {
+    alignSelf: 'stretch',
+  },
+  container: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 12,
+  },
+  otpBox: {
+    flex: 1,
+    maxWidth: 64,
+    height: 64,
+    padding: 0,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: Colors.borderColor,
+    backgroundColor: Colors.lightGrey,
+    fontSize: 28,
+    fontFamily: 'Inter-Bold',
+    color: Colors.text10,
+    textAlign: 'center',
+  },
+  otpBoxFilled: {
+    borderColor: Colors.otpBoxBorderColor,
+    backgroundColor: Colors.white,
+  },
+  otpBoxInvalid: {
+    borderColor: Colors.rejectedColor,
+  },
+  warningContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 14,
+  },
+  warningIcon: {
+    width: 16,
+    height: 16,
+    marginRight: 6,
+    resizeMode: 'contain',
+  },
+  warningText: {
+    flexShrink: 1,
+    fontSize: 14,
+    fontFamily: 'Inter-Medium',
+    color: Colors.rejectedColor,
+  },
+});

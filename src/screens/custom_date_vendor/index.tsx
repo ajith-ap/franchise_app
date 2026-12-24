@@ -1,48 +1,46 @@
+import React, {useCallback} from 'react';
+import ReportScreen from '../../components/ReportScreen';
+import {ReportGroup} from '../../utils/reportHtml';
+import {VendorIcon} from '../../assets/images';
+import {
+  getRestaurantReport,
+  MAX_REPORT_DAYS,
+  RestaurantReport,
+} from '../../api/userService';
+import {formatDate, weekday} from '../../utils/date';
+import {useReportRange} from '../../utils/useReportRange';
 
+const toGroups = (report: RestaurantReport): ReportGroup[] =>
+  (report.restaurants ?? []).map(restaurant => ({
+    key: String(restaurant.restaurantID),
+    title: restaurant.restaurantName ?? 'Vendor',
+    figures: restaurant,
+    rows: (restaurant.days ?? []).map((day, index) => ({
+      key: day.date ?? String(index),
+      title: day.date ? `${formatDate(day.date)} | ${weekday(day.date)}` : '-',
+      figures: day,
+    })),
+  }));
 
-import { StatusBar, StyleSheet, Text, View } from 'react-native'
-import React from 'react'
-import { CONTENT_HEIGHT } from '../../utils/constant'
-import { DailyBusinessIcon, DateRangeIcon, VendorIcon } from '../../assets/images';
-import { AppAppBar } from '../../components/AppAppBar';
-import DateSelector from '../../components/DateSelector';
+const CustomDateVendor = () => {
+  const {from, to, dates} = useReportRange();
 
-type Props = {}
+  const load = useCallback(
+    (machineID: number) => getRestaurantReport(machineID, from, to),
+    [from, to],
+  );
 
-const CustomDateVendor = (props: Props) => {
   return (
-    <View style={styles.container}>
-      <StatusBar backgroundColor={'#FFF5D080'} />
-      <AppAppBar
-        icon={VendorIcon}
-        text="Custom date Vender"
-        shade
-        color="#FFF5D080"
-      />
-        <DateSelector multySelector />
-      <View style={styles.content}>
-      
-      </View>
-    </View>
+    <ReportScreen
+      title="Date Range by Vendor"
+      icon={VendorIcon}
+      dates={dates}
+      hint={`Up to ${MAX_REPORT_DAYS} days. Days with no sales are not listed.`}
+      ownerOnly
+      load={load}
+      toGroups={toGroups}
+    />
   );
 };
 
-export default CustomDateVendor
-
-const styles = StyleSheet.create({
-  container: {
-    height: CONTENT_HEIGHT,
-  },
-  content: {height: CONTENT_HEIGHT - 180, padding: 20},
-  cardContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: 20,
-    alignItems: 'center',
-    height: 90,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#DDDDDD50',
-    backgroundColor: '#F6F6F650',
-    marginBottom: 15,
-  },
-});
+export default CustomDateVendor;
